@@ -1,0 +1,34 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "86G8KWZ795.nz.huffle.app"
+        ],
+        "components": [
+          {
+            "/": "/s/*",
+            "comment": "Session share links: https://gethuffle.com/s/<uuid>"
+          },
+          {
+            "/": "/c/*",
+            "comment": "Club share links: https://gethuffle.com/c/<uuid>"
+          },
+          {
+            "/": "/invite/*",
+            "comment": "Invite links: https://gethuffle.com/invite/<code>"
+          }
+        ]
+      },
+      {
+        "appID": "86G8KWZ795.nz.huffle.app",
+        "paths": [
+          "/s/*",
+          "/c/*",
+          "/invite/*"
+        ]
+      }
+    ]
+  }
+}

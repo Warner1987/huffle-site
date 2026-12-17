@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stop huffle texts</title>
+  <meta name="description" content="Stop safety-alert texts from huffle.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    button { min-height: 44px; margin-top: 0.5rem; padding: 0 1.25rem; border: 0; border-radius: 12px; background: #c2410c; color: #ffffff; font: 600 1rem/1 Inter, sans-serif; }
+    label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+    input { width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid #ede4da; border-radius: 12px; font: 1rem/1.4 Inter, sans-serif; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class='brand' href='/'>huffle</a>
+  </header>
+  <main>
+    <h1>Stop huffle texts</h1>
+    <p class="lead">This stops safety-alert texts to the number in the message. huffle does not use that number for marketing.</p>
+    <section>
+      <form id="opt-out" method="post" action="">
+        <label for="token">Code from the link</label>
+        <input id="token" name="token" required autocomplete="off" maxlength="32">
+        <button type="submit">Stop huffle texts</button>
+      </form>
+      <p>Opening this page does not opt you out. Use the button. If the button cannot reach huffle yet, reply STOP to the text.</p>
+    </section>
+  </main>
+  <footer>
+    <p>huffle is a training-buddy app for adults in New Zealand. It is not a dating app.</p>
+  </footer>
+  <script src="/config.js"></script>
+  <script>
+    const optOut = document.getElementById('opt-out');
+    if (window.HUFFLE_FUNCTIONS_URL) optOut.action = window.HUFFLE_FUNCTIONS_URL + '/contact-opt-out';
+    else optOut.addEventListener('submit', (event) => { event.preventDefault(); alert('This page could not reach huffle. Please reply STOP to the text instead.'); });
+    const token = new URLSearchParams(window.location.search).get('t');
+    if (token) {
+      const field = document.getElementById('token');
+      if (field) field.value = token;
+    }
+  </script>
+</body>
+</html>

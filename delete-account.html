@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete your huffle account</title>
+  <meta name="description" content="How to delete a huffle account, what is deleted, and what is kept. No need to reinstall the app.">
+  <link rel="canonical" href="https://gethuffle.com/delete-account">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    form { display: grid; gap: 0.75rem; }
+    label { font-weight: 600; }
+    input { width: 100%; min-height: 44px; padding: 0.55rem 0.75rem; border: 1px solid #ede4da; border-radius: 12px; font: 1rem/1.4 Inter, sans-serif; color: #24124f; background: #ffffff; }
+    button { min-height: 44px; padding: 0 1.25rem; border: 0; border-radius: 12px; background: #c2410c; color: #ffffff; font: 600 1rem/1 Inter, sans-serif; }
+    button[disabled] { opacity: 0.6; }
+    .note { margin: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">huffle</a>
+    <nav aria-label="Legal and support">
+    <a href="index.html">Home</a>
+    <a href="guidelines.html">Guidelines</a>
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="support.html">Support</a>
+    <a href="delete-account.html" aria-current="page">Delete account</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Delete your huffle account</h1>
+    <p class="lead">huffle is the training-buddy app. You can delete the account here without installing the app again.</p>
+
+    <section>
+      <h2>Delete it in the app</h2>
+      <p>Open huffle, go to Settings, then Delete my account. Type DELETE and confirm. You can download a copy of your data on that screen first.</p>
+    </section>
+
+    <section>
+      <h2>Delete it without the app</h2>
+      <p>Enter the email address on the account. If that address is on a huffle account, we send a 6-digit code. The code expires in 15 minutes. Entering the code deletes the account. We reply the same way if there is no account for that address.</p>
+      <form id="delete-request">
+        <label for="email">Email on the account</label>
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="320">
+        <button type="submit" id="send-code">Email me a code</button>
+        <p id="start-note" class="note" role="status"></p>
+        <label for="code">Code from the email</label>
+        <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}">
+        <button type="button" id="confirm-delete">Delete the account</button>
+        <p id="confirm-note" class="note" role="status"></p>
+      </form>
+      <p>You can also email <a href="mailto:support@gethuffle.com?subject=Delete%20my%20huffle%20account">support@gethuffle.com</a> from the address on the account. If the code does not arrive, email us and we will delete the account for you.</p>
+    </section>
+
+    <section>
+      <h2>What is deleted</h2>
+      <ul>
+        <li>Your login, profile, photo, bio, sports, usual times and settings.</li>
+        <li>Your photo check pictures and the session photos you added.</li>
+        <li>Your swipes, matches and one-to-one chats.</li>
+        <li>Trusted contacts you added.</li>
+        <li>Email and photo check results huffle stores.</li>
+        <li>Sessions you are hosting are cancelled and the people going are told.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>What is kept</h2>
+      <ul>
+        <li>In squad chats, old message text can remain, shown as sent by a former member.</li>
+        <li>If the account was banned and had a confirmed phone number, a one-way fingerprint of that number, so it cannot be used to sign up again.</li>
+        <li>Reports you filed can remain, with your name removed.</li>
+        <li>Safety reports made about the account stay, without the profile, so our team can still act on them.</li>
+        <li>Purchase records held by Apple or Google. Deleting the huffle account does not cancel a subscription.</li>
+        <li>Clubs you lead are handed to a co-leader or the longest-standing member. A club with no one else in it is closed.</li>
+      </ul>
+      <p>Taking a break is different. Settings has Take a break, which hides your profile and keeps the account.</p>
+    </section>
+  </main>
+  <footer>
+    <p>huffle is a training-buddy app for adults in New Zealand. It is not a dating app.</p>
+    <p>Page for Google Play account deletion: https://gethuffle.com/delete-account</p>
+  </footer>
+  <script src="/config.js"></script>
+  <script>
+    const endpoint = window.HUFFLE_FUNCTIONS_URL + '/delete-account-request';
+    const startNote = document.getElementById('start-note');
+    const confirmNote = document.getElementById('confirm-note');
+
+    document.getElementById('delete-request').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!window.HUFFLE_FUNCTIONS_URL) {
+        startNote.textContent = 'This page could not reach huffle. Please try again later, or email support@gethuffle.com.';
+        return;
+      }
+      startNote.textContent = 'Sending…';
+      const email = document.getElementById('email').value;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'start', email }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          startNote.textContent = body.error || 'Could not start that request. Please try again.';
+          return;
+        }
+        startNote.textContent = body.delivery === 'sent'
+          ? 'If a huffle account uses that email, we sent a 6-digit code. It expires in 15 minutes.'
+          : 'We could not send a code just now. Use Settings → Delete my account in the app, or email support@gethuffle.com from the address on the account.';
+      } catch {
+        startNote.textContent = 'Could not reach huffle. Use Settings → Delete my account in the app, or email support.';
+      }
+    });
+
+    document.getElementById('confirm-delete').addEventListener('click', async () => {
+      confirmNote.textContent = 'Checking…';
+      const email = document.getElementById('email').value;
+      const code = document.getElementById('code').value;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'confirm', email, code }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          confirmNote.textContent = body.error || 'That code is wrong or has expired.';
+          return;
+        }
+        confirmNote.textContent = 'The huffle account for that email has been deleted. Cancel any subscription in the App Store or Google Play as well.';
+      } catch {
+        confirmNote.textContent = 'Could not reach huffle. Email support@gethuffle.com from the address on the account.';
+      }
+    });
+  </script>
+</body>
+</html>
