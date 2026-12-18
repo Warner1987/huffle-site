@@ -149,6 +149,12 @@ h2 { font-size: clamp(1.9rem, 7.5vw, 2.8rem); line-height: 1.05; }
 .foot p { margin-top: 6px; }
 .foot .small { font-size: 0.85rem; }
 
+/* phones: video first, above the headline */
+@media (max-width: 959px) {
+  .hero-grid { padding-top: 10px; gap: 22px; }
+  .hero-media { order: -1; width: min(76%, 320px); margin: 0 auto; }
+}
+
 /* ---------- larger screens ---------- */
 @media (min-width: 700px) {
   .cards { grid-template-columns: repeat(3, 1fr); }
