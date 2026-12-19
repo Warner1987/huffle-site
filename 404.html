@@ -22,8 +22,8 @@ p{color:#57506E;margin:.25rem 0 .75rem}
 <body>
 <!--
   GitHub Pages serves this file for any path it does not have.
-  Shared links (/c/join/<code>, /c/<id>, /s/<id>, /invite/<code>) land here when huffle is not installed:
-  with the app, the phone opens huffle instead. This page offers the store, then a button back into the app.
+  Shared links (/c/join/<code>, /c/<id>, /s/<id>, /invite/<code>, and the ?id= / ?code= forms) land here when huffle is not installed:
+  with the app, the phone opens huffle instead. On a phone this page sends people straight to the store; the buttons stay for computers and for coming back.
   The page never looks anything up, so an invite-only club is never named. Only a checked code is used.
 -->
 <main>
@@ -46,6 +46,10 @@ p{color:#57506E;margin:.25rem 0 .75rem}
 <script>
 (function () {
   var path = location.pathname.replace(/\/+$/, '');
+  var q = new URLSearchParams(location.search);
+  // Share links are /s/?id=<uuid>, /c/?id=<uuid> and /c/join/?code=<code> (real pages, so chat apps show a preview).
+  if (path === '/s' || path === '/c') path += '/' + (q.get('id') || '');
+  else if (path === '/c/join') path += '/' + (q.get('code') || '');
   var m;
   var app = null;
   var title = "You're invited to huffle";
@@ -71,8 +75,11 @@ p{color:#57506E;margin:.25rem 0 .75rem}
   open.textContent = button;
   open.setAttribute('href', app);
   var ua = navigator.userAgent || '';
-  if (/iPhone|iPad|iPod/i.test(ua)) document.getElementById('android').hidden = true;
-  else if (/Android/i.test(ua)) document.getElementById('ios').hidden = true;
+  var store = null;
+  if (/iPhone|iPad|iPod/i.test(ua)) { document.getElementById('android').hidden = true; store = document.getElementById('ios').href; }
+  else if (/Android/i.test(ua)) { document.getElementById('ios').hidden = true; store = document.getElementById('android').href; }
+  // People with huffle never see this page (the phone opens the app). Everyone else goes straight to the store.
+  if (store) setTimeout(function () { location.replace(store); }, 800);
 })();
 </script>
 </body>
